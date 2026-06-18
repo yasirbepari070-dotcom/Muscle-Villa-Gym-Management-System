@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Muscle Villa | Products</title>
+
+    <style>
+        :root {
+            --gold: #FFD700;
+            --gold-dark: #FFC700;
+            --bg-main: #111;
+            --bg-overlay: rgba(0, 0, 0, .75);
+            --text: #fff;
+            --muted: #dcdcdc;
+        }
+
+        /* RESET */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        /* ===== BODY (Gallery style BG) ===== */
+        body {
+            color: var(--text);
+            min-height: 100vh;
+            background: linear-gradient(rgba(0, 0, 0, .8), rgba(0, 0, 0, .85)),
+            url("{{ url_for('static', filename='images/product-bg.jpg') }}") center/cover fixed no-repeat;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 999;
+            padding: 15px 60px;
+            display: flex;
+            justify-content: space-between;
+            background: rgba(0, 0, 0, .7);
+            backdrop-filter: blur(10px);
+            transition: .4s;
+        }
+
+        .navbar.scrolled {
+            box-shadow: 0 10px 40px rgba(0, 0, 0, .6);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand img {
+            height: 48px
+        }
+
+        .brand span {
+            font-size: 26px;
+            font-weight: 800;
+        }
+
+        .brand b {
+            color: var(--gold)
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 26px;
+            margin-top: 10px;
+        }
+
+        .nav-links a {
+            font-size: 13px;
+            letter-spacing: 2px;
+            color: var(--muted);
+            text-decoration: none;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -6px;
+            width: 0;
+            height: 2px;
+            background: var(--gold);
+            transition: .3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--gold);
+        }
+
+        .nav-links a:hover::after,
+        .nav-links a.active::after {
+            width: 100%;
+        }
+
+        /* BACK BUTTON (LOGIN POSITION) */
+        .back-btn {
+            border: 1px solid var(--gold);
+            background: transparent;
+            color: var(--gold);
+            height: 29px;
+            padding: 0 22px;
+            border-radius: 18px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: .3s;
+        }
+
+        .back-btn:hover {
+            background: var(--gold);
+            color: #000;
+        }
+
+        /* HEADER */
+        .header {
+            padding: 35px 80px 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 60px;
+            font-weight: 900;
+        }
+
+        .header span {
+            color: var(--gold)
+        }
+
+        .header p {
+            margin-top: 14px;
+            color: var(--muted);
+        }
+
+        /* PRODUCTS GRID */
+        .products {
+            padding: 60px 80px 120px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 70px;
+        }
+
+        /* PRODUCT CARD */
+        .product {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 40px;
+            padding: 40px 35px;
+            border-radius: 42px;
+            background:
+                radial-gradient(circle at top left,
+                    rgba(255, 255, 255, .08),
+                    rgba(0, 0, 0, .92) 60%);
+            border: 1px solid rgba(255, 255, 255, .08);
+            transition: .5s;
+            overflow: hidden;
+        }
+
+        .product.reverse {
+            flex-direction: row-reverse
+        }
+
+        .product:hover {
+            transform: translateY(-14px);
+            box-shadow:
+                0 60px 140px rgba(0, 0, 0, .95),
+                0 0 120px rgba(255, 215, 0, .18);
+            border-color: var(--gold);
+        }
+
+        .product::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            left: -140%;
+            background: linear-gradient(120deg,
+                    transparent 40%,
+                    rgba(255, 255, 255, .18),
+                    transparent 70%);
+            transition: .8s;
+        }
+
+        .product:hover::after {
+            left: 140%
+        }
+
+        .product img {
+            width: 300px;
+            filter: drop-shadow(0 40px 80px rgba(0, 0, 0, .95));
+            transition: .5s;
+        }
+
+        .product:hover img {
+            transform: translateY(-12px) scale(1.03);
+        }
+
+        .product-info {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .product-info h2 {
+            font-size: 36px;
+            font-weight: 900;
+        }
+
+        .product-info p {
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        .meta {
+            font-size: 14px
+        }
+
+        .price {
+            margin-top: 14px;
+            padding: 10px 26px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, var(--gold), #ffcc00);
+            color: #000;
+            font-weight: 900;
+            width: fit-content;
+        }
+
+        /* MOBILE */
+        @media(max-width:900px) {
+            .products {
+                grid-template-columns: 1fr;
+                padding: 40px 20px;
+            }
+
+            .product,
+            .product.reverse {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .price {
+                margin: auto
+            }
+        }
+
+        /* ===== FOOTER (Gallery style) ===== */
+        footer {
+            background: #000;
+            padding: 50px 60px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 30px;
+        }
+
+        footer h3 {
+            color: var(--gold)
+        }
+
+        footer a {
+            display: block;
+            color: #ccc;
+            margin: 8px 0;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            color: var(--gold)
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding: 14px;
+            background: #000;
+            color: #aaa;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <div class="navbar">
+        <div>
+            <div class="brand">
+                <img src="{{ url_for('static', filename='images/logo.png') }}">
+                <span>MUSCLE <b>VILLA</b></span>
+            </div>
+
+            <div class="nav-links">
+                <a href="/">HOME</a>
+                <a href="/gallery">GALLERY</a>
+                <a href="/products" class="active">PRODUCTS</a>
+                <a href="/about">ABOUT</a>
+                <a href="/contact">CONTACT</a>
+                <a href="/feedback">FEEDBACK</a>
+            </div>
+        </div>
+        <button class="back-btn" onclick="history.back()">BACK</button>
+    </div>
+
+    <!-- HEADER -->
+    <section class="header">
+        <h1>PREMIUM <span>SUPPLEMENTS</span></h1>
+        <p>Premium Performance Nutrition</p>
+    </section>
+
+    <!-- PRODUCTS -->
+    <section class="products">
+
+        <!-- 1 -->
+        <div class="product">
+            <img src="{{ url_for('static', filename='images/products/Iso-Ripped.webp') }}">
+            <div class="product-info">
+                <h2>ISO RIPPED</h2>
+                <p>Protein for fat loss and recovery.</p>
+                <p class="meta">24g Protein • CLA • L-Carnitine <br>Flavor: Belgium Chocolate, Mango, Cappuccino,
+                    Vanilla <br>Available: 1kg, 2kg</p>
+                <div class="price">₹3,800 - ₹7,200</div>
+            </div>
+        </div>
+
+        <!-- 2 -->
+        <div class="product reverse">
+            <img src="{{ url_for('static', filename='images/products/pure_whey.jpg') }}">
+            <div class="product-info">
+                <h2>PURE WHEY</h2>
+                <p>Fast recovery and lean muscle growth.</p>
+                <p class="meta">24g Protein • Zero Sugar • BCAA <br>Flavor: Chocolate, Cookies, Cappuccino, Kesar
+                    Pista<br>Available: 1kg, 2kg</p>
+                <div class="price">₹2,500 - ₹4,500</div>
+            </div>
+        </div>
+
+        <!-- 3 -->
+        <div class="product">
+            <img src="{{ url_for('static', filename='images/products/Mass-Integration.webp') }}">
+            <div class="product-info">
+                <h2>MASS INTEGRATION</h2>
+                <p>Gain muscle mass.</p>
+                <p class="meta">18g Protein • Dope Free • Carb Blend <br>Flavor: Rich Chocolate, Strawberry
+                    <br>Available: 1kg, 3kg, 4kg
+                </p>
+                <div class="price">₹1,300 - ₹3,500</div>
+            </div>
+        </div>
+
+        <!-- 4 -->
+        <div class="product reverse">
+            <img src="{{ url_for('static', filename='images/products/whey_performance.jpg') }}">
+            <div class="product-info">
+                <h2>WHEY PROTEIN</h2>
+                <p>Grow lean muscle, low in carbs and fats.</p>
+                <p class="meta">24g Protein • Amino Acids • Non-GMO <br>Flavor: Belgium Chocolate, Mango, Cappuccino,
+                    Vanilla<br>Available: 1kg, 2kg</p>
+                <div class="price">₹2,700 - ₹5,000</div>
+            </div>
+        </div>
+
+        <!-- 5 -->
+        <div class="product">
+            <img src="{{ url_for('static', filename='images/products/lean_matrix.jpg') }}">
+            <div class="product-info">
+                <h2>LEAN MUSCLE MATRIX</h2>
+                <p>Grow lean and hard muscle mass.</p>
+                <p class="meta">24g Protein • Added Digestive Enzymes <br>Flavor: Choco-Brownie, Alphonso Mango
+                    <br>Available: 1kg, 3kg
+                </p>
+                <div class="price">₹1,700 - ₹4,300</div>
+            </div>
+        </div>
+
+        <!-- 6 -->
+        <div class="product reverse">
+            <img src="{{ url_for('static', filename='images/products/iso_zero.jpg') }}">
+            <div class="product-info">
+                <h2>ISO ZERO</h2>
+                <p>Fast fat loss and lean muscle gain.</p>
+                <p class="meta">24g Protein • Low Carb • BCAA <br>Flavor: Chocolate, Cappuccino, Vanilla, Kesar Pista
+                    <br>Available: 1kg, 2kg
+                </p>
+                <div class="price">₹3,300 - ₹6,000</div>
+            </div>
+        </div>
+
+        <!-- 7 -->
+        <div class="product">
+            <img src="{{ url_for('static', filename='images/products/nitro_fuel_whey.jpg') }}">
+            <div class="product-info">
+                <h2>NITRO FUEL WHEY</h2>
+                <p>Fast muscle recovery, increase vein oxygen and gain.</p>
+                <p class="meta">24g Protein • Dope Free • L-Arginine<br>Flavor: Chocolate, Cookies, Cappuccino, Kesar
+                    Pista <br>Available: 1kg, 2kg</p>
+                <div class="price">₹2,600 - ₹4,800</div>
+            </div>
+        </div>
+
+        <!-- 8 -->
+        <div class="product reverse">
+            <img src="{{ url_for('static', filename='images/products/super_massXXL.jpg') }}">
+            <div class="product-info">
+                <h2>SUPER MASS XXL</h2>
+                <p>Gain muscle mass.</p>
+                <p class="meta">28g Protein • Creatine • Whey Blend <br>Flavor: Milk Creme Chocolate <br>Available: 1kg,
+                    3kg, 4kg</p>
+                <div class="price">₹1,300 - ₹3,500</div>
+            </div>
+        </div>
+
+        <!-- 9 -->
+        <div class="product">
+            <img src="{{ url_for('static', filename='images/products/weight_gain.jpg') }}">
+            <div class="product-info">
+                <h2>EXPLOSIVE MUSCLE MASS</h2>
+                <p>Gainer for bulking.</p>
+                <p class="meta">16g Protein • BCAA • Glutamine <br>Flavor: Chocolate Truffle <br>Available: 1kg, 3kg,
+                    4kg</p>
+                <div class="price">₹1,200 - ₹3,200</div>
+            </div>
+        </div>
+
+        <!-- 10 -->
+        <div class="product reverse">
+            <img src="{{ url_for('static', filename='images/products/lean_x.jpg') }}">
+            <div class="product-info">
+                <h2>LEAN X</h2>
+                <p>Fast recovery and lean muscle growth.</p>
+                <p class="meta">24g Protein • Omega-3 • Creatine <br>Flavor: Milk Chocolate <br>Available: 1kg, 2kg</p>
+                <div class="price">₹1,900 - ₹3,300</div>
+            </div>
+        </div>
+
+        <!-- 11 -->
+        <div class="product">
+            <img src="{{ url_for('static', filename='images/products/creatine.jpg') }}">
+            <div class="product-info">
+                <h2>CREATINE</h2>
+                <p>Increase performance and muscle mass.</p>
+                <p class="meta">Flavor: Unflavoured <br>Available: 250gms</p>
+                <div class="price">₹1,600</div>
+            </div>
+        </div>
+
+        <!-- 12 -->
+        <div class="product reverse">
+            <img src="{{ url_for('static', filename='images/products/pre_workout.jpg') }}">
+            <div class="product-info">
+                <h2>PRE WORKOUT</h2>
+                <p>Boost energy and pump muscle.</p>
+                <p class="meta">Flavor: Blueberry Kiwi Splash, Fruit Punch <br>Available: 210gms</p>
+                <div class="price">₹1,900</div>
+            </div>
+        </div>
+
+        <!-- 13 -->
+        <div class="product">
+            <img src="{{ url_for('static', filename='images/products/BCAA.jpg') }}">
+            <div class="product-info">
+                <h2>BCAA</h2>
+                <p>Muscle recovery and fat loss.</p>
+                <p class="meta">Flavor: Apple Crumble, Orange, Watermelon <br>Available: 250gms</p>
+                <div class="price">₹1,400</div>
+            </div>
+        </div>
+
+        <!-- 14 -->
+        <div class="product reverse">
+            <img src="{{ url_for('static', filename='images/products/EAA.jpg') }}">
+            <div class="product-info">
+                <h2>EAA</h2>
+                <p>Fast muscle recovery and muscle gain.</p>
+                <p class="meta">Flavor: Apple, Cola, Watermelon, Orange<br>Available: 450g</p>
+                <div class="price">₹1,750</div>
+            </div>
+        </div>
+
+        <!-- 15 -->
+        <div class="product">
+            <img src="{{ url_for('static', filename='images/products/L-carnitine.jpg') }}">
+            <div class="product-info">
+                <h2>L-CARNITINE</h2>
+                <p>Convert health fat into muscle and loss unhealth.</p>
+                <p class="meta">Flavor: Orange, Mango, Blueberry <br>Available: 450ml</p>
+                <div class="price">₹1,900</div>
+            </div>
+        </div>
+
+        <!-- 16 -->
+        <div class="product reverse">
+            <img src="{{ url_for('static', filename='images/products/L-arginine.jpg') }}">
+            <div class="product-info">
+                <h2>L-ARGININE</h2>
+                <p>Muscle pump and enhance blood circulation.</p>
+                <p class="meta">Flavor: Unflavoured<br>Available: 90 Tabs</p>
+                <div class="price">₹1,500</div>
+            </div>
+        </div>
+
+        <!-- 17 -->
+        <div class="product">
+            <img src="{{ url_for('static', filename='images/products/T3.jpg') }}">
+            <div class="product-info">
+                <h2>T-3</h2>
+                <p>Boost testosterone and enhances male hormone.</p>
+                <p class="meta">Flavor: Unflavoured <br>Available: 60 Caps</p>
+                <div class="price">₹1,100</div>
+            </div>
+        </div>
+
+        <!-- 18 -->
+        <div class="product reverse">
+            <img src="{{ url_for('static', filename='images/products/omega3.jpg') }}">
+            <div class="product-info">
+                <h2>TRIPLET OMEGA 3</h2>
+                <p>Improved heart and brain functions and relieves joint pain.</p>
+                <p class="meta">Flavor: Unflavoured <br>Available: 60 Softgel</p>
+                <div class="price">₹1,700</div>
+            </div>
+        </div>
+
+        <!-- 19 -->
+        <div class="product">
+            <img src="{{ url_for('static', filename='images/products/X-shred.jpg') }}">
+            <div class="product-info">
+                <h2>X-SHRED</h2>
+                <p>Burn fat and boost immunity.</p>
+                <p class="meta">Flavor: Unflavoured <br>Available: 90 Caps</p>
+                <div class="price">₹1,400</div>
+            </div>
+        </div>
+
+        <!-- 20 -->
+        <div class="product reverse">
+            <img src="{{ url_for('static', filename='images/products/vegan.jpg') }}">
+            <div class="product-info">
+                <h2>VEGAN GLUTAMINE</h2>
+                <p>Muscle recovery and prevent muscle from injury.</p>
+                <p class="meta">Flavor: Unflavoured <br>Available: 250gms</p>
+                <div class="price">₹1,400</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div>
+            <h3>Quick Links</h3>
+            <a href="/">Home</a>
+            <a href="/gallery">Gallery</a>
+            <a href="/products">Products</a>
+            <a href="/contact">Contact</a>
+        </div>
+        <div>
+            <h3>Services</h3>
+            <a href="/register">Registration</a>
+            <a href="/membership">Membership</a>
+            <a href="/products">Supplements</a>
+        </div>
+        <div>
+            <h3>Muscle Villa</h3>
+            <p>Premium Fitness & Supplement Management System</p>
+        </div>
+    </footer>
+
+    <div class="footer-bottom">
+        © 2026 Muscle Villa. All Rights Reserved.
+    </div>
+
+</body>
+
+</html>

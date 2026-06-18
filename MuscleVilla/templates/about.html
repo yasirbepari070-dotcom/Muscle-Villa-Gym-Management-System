@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Muscle Villa | About Us</title>
+
+    <style>
+        /* ===================== DESIGN TOKENS ===================== */
+        :root {
+            --gold: #FFD700;
+            --gold-dark: #FFC700;
+            --bg: #111;
+            --overlay: rgba(0, 0, 0, .75);
+            --text: #fff;
+            --muted: #dcdcdc;
+        }
+
+        /* ===================== RESET ===================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(var(--overlay), var(--overlay)),
+            url("{{ url_for('static', filename='images/IMG5.jpg') }}") center/cover fixed;
+            color: var(--text);
+        }
+
+        /* ===================== NAVBAR (HOME STYLE) ===================== */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 999;
+            padding: 15px 60px;
+            display: flex;
+            justify-content: space-between;
+            background: rgba(0, 0, 0, .7);
+            backdrop-filter: blur(10px);
+            transition: .4s;
+        }
+
+        .navbar.scrolled {
+            box-shadow: 0 10px 40px rgba(0, 0, 0, .6);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand img {
+            height: 48px
+        }
+
+        .brand span {
+            font-size: 26px;
+            font-weight: 800;
+        }
+
+        .brand b {
+            color: var(--gold)
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 26px;
+            margin-top: 10px;
+        }
+
+        .nav-links a {
+            font-size: 13px;
+            letter-spacing: 2px;
+            color: var(--muted);
+            text-decoration: none;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -6px;
+            width: 0;
+            height: 2px;
+            background: var(--gold);
+            transition: .3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--gold);
+        }
+
+        .nav-links a:hover::after,
+        .nav-links a.active::after {
+            width: 100%;
+        }
+
+        /* BACK BUTTON (LOGIN POSITION) */
+        .back-btn {
+            border: 1px solid var(--gold);
+            background: transparent;
+            color: var(--gold);
+            height: 29px;
+            padding: 0 22px;
+            border-radius: 18px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: .3s;
+        }
+
+        .back-btn:hover {
+            background: var(--gold);
+            color: #000;
+        }
+
+        /* ===================== HERO ===================== */
+        .hero {
+            padding: 60px 60px;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 64px;
+            font-weight: 900;
+        }
+
+        .hero h1 span {
+            background: linear-gradient(90deg, var(--gold), var(--gold-dark));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            max-width: 720px;
+            margin: 24px auto 0;
+            color: var(--muted);
+            font-size: 16px;
+            line-height: 1.7;
+        }
+
+        /* ===================== CONTENT ===================== */
+        .section {
+            padding: 40px 60px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 40px;
+        }
+
+        .card {
+            background: rgba(0, 0, 0, .6);
+            border: 1px solid rgba(255, 255, 255, .15);
+            border-radius: 26px;
+            padding: 30px;
+            transition: .4s;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 0 40px rgba(255, 215, 0, .2);
+        }
+
+        .card h2 {
+            color: var(--gold);
+            margin-bottom: 12px;
+        }
+
+        .card p {
+            color: var(--muted);
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        /* ===================== STATS ===================== */
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            padding-bottom: 90px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat h3 {
+            font-size: 44px;
+            color: var(--gold);
+        }
+
+        .stat span {
+            color: var(--muted);
+            font-size: 13px;
+            letter-spacing: 1px;
+        }
+
+        /* ===================== FOOTER ===================== */
+        footer {
+            background: #000;
+            padding: 50px 60px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 30px;
+        }
+
+        footer h3 {
+            color: var(--gold)
+        }
+
+        footer a {
+            display: block;
+            color: #ccc;
+            margin: 8px 0;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            color: var(--gold)
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding: 14px;
+            background: #000;
+            color: #aaa;
+            font-size: 13px;
+        }
+
+        /* ===================== RESPONSIVE ===================== */
+        @media(max-width:768px) {
+            .hero h1 {
+                font-size: 44px
+            }
+
+            .hero,
+            .section {
+                padding: 60px 24px
+            }
+
+            .stats {
+                flex-direction: column;
+                gap: 30px
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <div class="navbar">
+        <div>
+            <div class="brand">
+                <img src="{{ url_for('static', filename='images/logo.png') }}">
+                <span>MUSCLE <b>VILLA</b></span>
+            </div>
+            <div class="nav-links">
+                <a href="/">HOME</a>
+                <a href="/gallery">GALLERY</a>
+                <a href="/products">PRODUCTS</a>
+                <a href="/about" class="active">ABOUT</a>
+                <a href="/contact">CONTACT</a>
+                <a href="/feedback">FEEDBACK</a>
+            </div>
+        </div>
+        <button class="back-btn" onclick="history.back()">BACK</button>
+    </div>
+
+    <!-- HERO -->
+    <section class="hero">
+        <h1>ABOUT <span>MUSCLE VILLA</span></h1>
+        <p>
+            Muscle Villa is not just a gym — it is a mindset.
+            We combine elite training science, premium equipment,
+            and a motivating environment to help you unlock your true strength.
+        </p>
+    </section>
+
+    <!-- CONTENT -->
+    <section class="section">
+        <div class="card">
+            <h2>Our Mission</h2>
+            <p>
+                To empower individuals to build strength, confidence,
+                and discipline through world-class fitness experiences.
+            </p>
+        </div>
+
+        <div class="card">
+            <h2>Our Vision</h2>
+            <p>
+                To become a symbol of transformation where dedication
+                meets results — mentally, physically, and emotionally.
+            </p>
+        </div>
+
+        <div class="card">
+            <h2>Why Muscle Villa?</h2>
+            <p>
+                Premium equipment, certified trainers, cinematic ambience,
+                and a community that pushes you beyond limits.
+            </p>
+        </div>
+    </section>
+
+    <!-- STATS -->
+    <section class="stats">
+        <div class="stat">
+            <h3 class="count" data-target="12">0</h3>
+            <span>Years Experience</span>
+        </div>
+        <div class="stat">
+            <h3 class="count plus" data-target="2500">0+</h3>
+            <span>Members Trained</span>
+        </div>
+        <div class="stat">
+            <h3 class="count" data-target="3">0</h3>
+            <span>Expert Trainers</span>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div>
+            <h3>Quick Links</h3>
+            <a href="/">Home</a>
+            <a href="/gallery">Gallery</a>
+            <a href="/products">Products</a>
+            <a href="/contact">Contact</a>
+        </div>
+        <div>
+            <h3>Services</h3>
+            <a href="/register">Registration</a>
+            <a href="/membership">Membership</a>
+            <a href="/feedback">Feedback</a>
+        </div>
+        <div>
+            <h3>Muscle Villa</h3>
+            <p>Premium Fitness & Supplement Management System</p>
+        </div>
+    </footer>
+
+    <div class="footer-bottom">
+        © 2026 Muscle Villa. All Rights Reserved.
+    </div>
+
+    <script>
+        /* NAV SCROLL */
+        window.addEventListener("scroll", () => {
+            document.querySelector(".navbar")
+                .classList.toggle("scrolled", window.scrollY > 20);
+        });
+
+        /* COUNT ANIMATION */
+        const counters = document.querySelectorAll('.count');
+        counters.forEach(counter => {
+            const target = +counter.dataset.target;
+            let count = 0;
+            const isPlus = counter.classList.contains('plus');
+            const update = () => {
+                if (count < target) {
+                    count += Math.ceil(target / 100);
+                    counter.innerText = isPlus ? count + "+" : count;
+                    setTimeout(update, 25);
+                } else {
+                    counter.innerText = isPlus ? target + "+" : target;
+                }
+            };
+            update();
+        });
+    </script>
+
+</body>
+
+</html>

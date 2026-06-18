@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Client Report | Muscle Villa</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        /* ================= RESET ================= */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background: #000;
+            color: #fff;
+            padding-top: 100px;
+        }
+
+        /* ================= HEADER ================= */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: rgba(0, 0, 0, .85);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 50px;
+            z-index: 999;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .7);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand img {
+            height: 45px;
+        }
+
+        .brand span {
+            font-size: 24px;
+            font-weight: 900;
+        }
+
+        .brand span b {
+            color: #FFD700;
+        }
+
+        .header h2 {
+            color: #FFD700;
+            font-size: 22px;
+            letter-spacing: 2px;
+            animation: fadeDown .8s ease;
+        }
+
+        .back-btn {
+            border: 2px solid #FFD700;
+            background: transparent;
+            color: #FFD700;
+            padding: 6px 22px;
+            border-radius: 20px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: .3s;
+        }
+
+        .back-btn:hover {
+            background: #FFD700;
+            color: #000;
+        }
+
+        /* ================= TABLE CONTAINER ================= */
+        .table-container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 25px;
+            background: rgba(0, 0, 0, .6);
+            border-radius: 20px;
+            box-shadow: 0 0 40px rgba(0, 0, 0, .8);
+            animation: fadeUp 0.8s ease;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            animation: fadeIn 0.6s ease-in;
+        }
+
+        th,
+        td {
+            padding: 10px 12px;
+            text-align: center;
+            border: 1px solid rgba(226, 224, 214, 0.35);
+            font-size: 16px;
+        }
+
+        th {
+            background: #FFD700;
+            color: #000;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        tr:nth-child(even) {
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        tr:hover {
+            background: rgba(255, 215, 0, 0.12);
+            transition: 0.3s;
+        }
+
+
+        /* ================= ANIMATIONS ================= */
+        @keyframes fadeDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ================= RESPONSIVE ================= */
+        @media(max-width:900px) {
+            .header h2 {
+                display: none;
+            }
+
+            .table-container {
+                margin: 20px;
+                padding: 20px;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ================= HEADER ================= -->
+    <div class="header">
+        <div class="brand">
+            <img src="/static/images/logo.png">
+            <span>MUSCLE <b>VILLA</b></span>
+        </div>
+
+        <h2>CLIENT REPORT</h2>
+
+        <button class="back-btn" onclick="history.back()">BACK</button>
+    </div>
+
+    <!-- ================= CLIENT REPORT TABLE ================= -->
+    <div class="table-container">
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>NAME</th>
+                <th>AGE</th>
+                <th>WEIGHT</th>
+                <th>HEIGHT</th>
+                <th>GOAL</th>
+                <th>CONTACT</th>
+                <th>ADDRESS</th>
+                <th>EMAIL</th>
+                <th>JOINING DATE</th>
+            </tr>
+
+            {% for r in data %}
+            <tr>
+                <td>{{ r[0] }}</td>
+                <td>{{ r[1] }}</td>
+                <td>{{ r[2] }}</td>
+                <td>{{ r[3] }}</td>
+                <td>{{ r[4] }}</td>
+                <td>{{ r[5] }}</td>
+                <td>{{ r[6] }}</td>
+                <td>{{ r[7] }}</td>
+                <td>{{ r[8] }}</td>
+                <td>{{ r[9] }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+</body>
+
+</html>

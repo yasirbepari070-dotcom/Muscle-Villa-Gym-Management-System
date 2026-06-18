@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Muscle Villa | Contact</title>
+
+    <style>
+        /* ===================== DESIGN TOKENS ===================== */
+        :root {
+            --gold: #FFD700;
+            --gold-dark: #FFC700;
+            --bg-main: #111111;
+            --bg-overlay: rgba(0, 0, 0, 0.75);
+            --text-primary: #ffffff;
+            --text-secondary: #dcdcdc;
+            --ease: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* ===================== RESET ===================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(var(--bg-overlay), var(--bg-overlay)),
+            url("{{ url_for('static', filename='images/IMG20.jpg') }}") center/cover fixed;
+            color: var(--text-primary);
+        }
+
+        /* ===================== NAVBAR ===================== */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 999;
+            padding: 15px 60px;
+            display: flex;
+            justify-content: space-between;
+            background: rgba(0, 0, 0, .7);
+            backdrop-filter: blur(10px);
+            transition: .4s;
+        }
+
+        .navbar.scrolled {
+            box-shadow: 0 10px 40px rgba(0, 0, 0, .6);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand img {
+            height: 48px
+        }
+
+        .brand span {
+            font-size: 26px;
+            font-weight: 800;
+        }
+
+        .brand b {
+            color: var(--gold)
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 26px;
+            margin-top: 10px;
+        }
+
+        .nav-links a {
+            font-size: 13px;
+            letter-spacing: 2px;
+            color: var(--muted);
+            text-decoration: none;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -6px;
+            width: 0;
+            height: 2px;
+            background: var(--gold);
+            transition: .3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--gold);
+        }
+
+        .nav-links a:hover::after,
+        .nav-links a.active::after {
+            width: 100%;
+        }
+
+        /* BACK BUTTON (LOGIN POSITION) */
+        .back-btn {
+            border: 1px solid var(--gold);
+            background: transparent;
+            color: var(--gold);
+            height: 29px;
+            padding: 0 22px;
+            border-radius: 18px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: .3s;
+        }
+
+        .back-btn:hover {
+            background: var(--gold);
+            color: #000;
+        }
+
+         /* HEADER */
+        .header {
+            padding: 35px 80px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 60px;
+            font-weight: 900;
+        }
+
+        .header span {
+            color: var(--gold)
+        }
+
+        /* ===================== CONTACT SECTION ===================== */
+        .contact-section {
+            min-height: 90vh;
+            display: flex;
+            gap: 80px;
+            padding: 45px 60px 180px;
+        }
+
+        /* LEFT INFO */
+        .contact-box {
+            width: 550px;
+            background: rgba(0, 0, 0, .6);
+            padding: 35px;
+            border-radius: 26px;
+            backdrop-filter: blur(6px);
+            animation: fadeSlideLeft 1s var(--ease) forwards;
+        }
+
+        .contact-box h2 {
+            color: var(--gold);
+            margin-bottom: 20px;
+        }
+
+        .contact-box p {
+            color: var(--text-secondary);
+            line-height: 1.7;
+            margin-bottom: 14px;
+        }
+
+        .contact-box b {
+            color: var(--gold)
+        }
+
+        /* RIGHT MAP */
+        .map-box {
+            flex: 1;
+            background: rgba(0, 0, 0, .6);
+            border-radius: 26px;
+            overflow: hidden;
+            animation: fadeSlideRight 1s var(--ease) forwards;
+        }
+
+        .map-box iframe {
+            width: 100%;
+            height: 100%;
+            min-height: 380px;
+            border: 0;
+        }
+
+        /* ===================== FOOTER ===================== */
+        footer {
+            background: #000;
+            padding: 50px 60px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 30px;
+        }
+
+        footer h3 {
+            color: var(--gold)
+        }
+
+        footer a {
+            display: block;
+            color: #ccc;
+            margin: 8px 0;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            color: var(--gold)
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding: 14px;
+            background: #000;
+            color: #aaa;
+            font-size: 13px;
+        }
+
+        /* ===================== ANIMATIONS ===================== */
+        @keyframes fadeSlideLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-40px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0)
+            }
+        }
+
+        @keyframes fadeSlideRight {
+            from {
+                opacity: 0;
+                transform: translateX(40px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0)
+            }
+        }
+
+        /* ===================== RESPONSIVE ===================== */
+        @media(max-width:900px) {
+            .contact-section {
+                flex-direction: column;
+                padding: 60px 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <div class="navbar">
+        <div>
+            <div class="brand">
+                <img src="{{ url_for('static', filename='images/logo.png') }}">
+                <span>MUSCLE <b>VILLA</b></span>
+            </div>
+            <div class="nav-links">
+                <a href="/">HOME</a>
+                <a href="/gallery">GALLERY</a>
+                <a href="/products">PRODUCTS</a>
+                <a href="/about">ABOUT</a>
+                <a href="/contact" class="active">CONTACT</a>
+                <a href="/feedback">FEEDBACK</a>
+            </div>
+        </div>
+        <button class="back-btn" onclick="history.back()">BACK</button>
+    </div>
+
+    <!-- HEADER -->
+    <section class="header">
+        <h1>CONTACT <span>US</span></h1>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="contact-section">
+
+        <div class="contact-box">
+            <h2>GET IN TOUCH</h2>
+            <p><b>Address:</b> Muscle Villa Gym, 100 Feet Rd, Above Hotel Green Taj, Sangli, Maharashtra</p>
+            <p><b>Phone:</b> +91 90112 95455</p>
+            <p><b>Email:</b> musclevilla070@gmail.com</p>
+            <p><b>Working Hours:</b><br>
+                Monday - Saturday: <br>Morning: 6:00 AM - 10:00 PM <br>Evening: 6:00 PM - 9:00 PM<br><br>Sunday: Closed
+            </p>
+        </div>
+
+        <div class="map-box">
+            <iframe src="https://www.google.com/maps?q=Muscle+Villa+Gym+Sangli&output=embed" loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade">
+            </iframe>
+
+        </div>
+
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div>
+            <h3>Quick Links</h3>
+            <a href="/">Home</a>
+            <a href="/gallery">Gallery</a>
+            <a href="/products">Products</a>
+            <a href="/contact">Contact</a>
+        </div>
+        <div>
+            <h3>Services</h3>
+            <a href="/register">Registration</a>
+            <a href="/membership">Membership</a>
+            <a href="/feedback">Feedback</a>
+        </div>
+        <div>
+            <h3>Muscle Villa</h3>
+            <p>Premium Fitness & Supplement Management System</p>
+        </div>
+    </footer>
+
+    <div class="footer-bottom">
+        © 2026 Muscle Villa. All Rights Reserved.
+    </div>
+
+    <script>
+        window.addEventListener("scroll", () => {
+            document.querySelector(".navbar")
+                .classList.toggle("scrolled", window.scrollY > 20);
+        });
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Admin | Product Management - Muscle Villa</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        /* ================= RESET ================= */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        /* ================= BODY ================= */
+        body {
+            position: relative;
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background:
+                linear-gradient(rgba(0, 0, 0, .75), rgba(0, 0, 0, .85)),
+                url("/static/images/admin_dashboard_bg.jpeg") center/cover no-repeat;
+            filter: blur(3px);
+            transform: scale(1.05);
+            z-index: -1;
+        }
+
+        /* ================= NAVBAR ================= */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 9999;
+            background: rgba(0, 0, 0, .85);
+            backdrop-filter: blur(10px);
+            padding: 15px 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .nav-left {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand img {
+            height: 48px;
+        }
+
+        .brand-text {
+            font-size: 26px;
+            font-weight: 800;
+        }
+
+        .brand-text span {
+            color: #FFD700;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+        }
+
+        .nav-links a {
+            color: #ddd;
+            text-decoration: none;
+            font-size: 13.5px;
+            letter-spacing: 2px;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -5px;
+            width: 0%;
+            height: 2px;
+            background: #FFD700;
+            transition: .3s;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .nav-links a:hover {
+            color: #FFD700;
+        }
+
+        .nav-links a:hover::after,
+        .nav-links a.active::after {
+            width: 100%;
+        }
+
+        /* ================= VIEW REPORTS ================= */
+        .dropdown {
+            position: relative;
+        }
+
+        .view-report-btn {
+            color: #ddd;
+            font-size: 13.5px;
+            letter-spacing: 2px;
+            cursor: pointer;
+            padding-bottom: 6px;
+        }
+
+        .view-report-btn::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 0%;
+            height: 2px;
+            background: #FFD700;
+            transition: .3s;
+        }
+
+        .view-report-btn:hover::after {
+            width: 100%;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            top: 32px;
+            left: 0;
+            background: #111;
+            min-width: 260px;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, .9);
+            z-index: 99999;
+        }
+
+        .dropdown-content a {
+            display: block;
+            padding: 12px 18px;
+            color: #ddd;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .dropdown-content a:hover {
+            background: #FFD700;
+            color: #000;
+        }
+
+        .dropdown-content.show {
+            display: block;
+        }
+
+        .dashboard-btn {
+            font-size: 13px;
+            padding: 4px 20px;
+            border: 2px solid #FFD700;
+            border-radius: 15px;
+            height: 29px;
+            font-weight: 800;
+            color: #FFD700;
+            text-decoration: none;
+        }
+
+        .dashboard-btn:hover {
+            background: #FFD700;
+            color: #000;
+        }
+
+        /* ================= MAIN ================= */
+        .main {
+            max-width: 1100px;
+            margin: 100px auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, .06);
+            backdrop-filter: blur(14px);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 0 35px rgba(0, 0, 0, .8);
+        }
+
+        .card h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .card h2 span {
+            color: #FFD700;
+        }
+
+        input,
+        button {
+            width: 100%;
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            font-size: 14px;
+        }
+
+        input {
+            background: #1a1a1a;
+            color: #fff;
+            border: 1px solid #444;
+        }
+
+        button {
+            margin-top: 20px;
+            background: linear-gradient(90deg, #FFD700, #FFC700);
+            color: #000;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .delete-btn {
+            background: #e74c3c;
+            color: #fff;
+        }
+
+        /* ================= FOOTER ================= */
+        footer {
+            margin-top: 80px;
+            background: #000;
+            padding: 40px 60px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 30px;
+        }
+
+        footer h3 {
+            color: #FFD700;
+            margin-bottom: 12px;
+        }
+
+        footer a {
+            display: block;
+            color: #ccc;
+            text-decoration: none;
+            margin: 6px 0;
+            font-size: 14px;
+        }
+
+        footer a:hover {
+            color: #FFD700;
+        }
+
+        .copy {
+            text-align: center;
+            padding: 14px;
+            background: #000;
+            font-size: 13px;
+            color: #aaa;
+        }
+
+        @media(max-width:1100px) {
+            .dashboard-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ================= NAVBAR ================= -->
+    <div class="navbar">
+        <div class="nav-left">
+            <div class="brand">
+                <img src="/static/images/logo.png">
+                <div class="brand-text">MUSCLE <span>VILLA DASHBOARD</span></div>
+            </div>
+
+            <div class="nav-links">
+                <a href="/admin/staff">Add Staff</a>
+                <a href="/admin/supplier">Add Supplier</a>
+                <a href="/admin/product" class="active">Add Product</a>
+
+                <div class="dropdown">
+                    <span class="view-report-btn" onclick="toggleDropdown()">View Reports ▾</span>
+                    <div class="dropdown-content" id="reportDropdown">
+                        <a href="/admin/reports/client">Client Report</a>
+                        <a href="/admin/reports/membership">Membership Report</a>
+                        <a href="/admin/reports/staff">Staff Report</a>
+                        <a href="/admin/reports/supplier">Supplier Report</a>
+                        <a href="/admin/reports/inventory">Inventory Report</a>
+                        <a href="/admin/reports/purchase">Purchase Report</a>
+                        <a href="/admin/reports/feedback">Feedback Report</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <a href="/admin/dashboard" class="dashboard-btn">BACK</a>
+    </div>
+
+    <!-- ================= MAIN ================= -->
+    <div class="main">
+
+        <!-- ADD PRODUCT -->
+        <div class="card">
+            <h2>ADD <span>PRODUCT</span></h2>
+            <form action="/admin/add_product" method="post">
+                <input name="name" placeholder="Product Name" required>
+                <input name="price" type="number" placeholder="Price" required>
+                <input name="stock" type="number" placeholder="Stock Quantity" required>
+                <input name="supplier_id" type="number" placeholder="Supplier ID" required>
+                <input name="added_date" type="date" required>
+                <button>Add Product</button>
+            </form>
+        </div>
+
+        <!-- DELETE PRODUCT -->
+        <div class="card">
+            <h2>DELETE <span>PRODUCT</span></h2>
+            <form action="/admin/delete_product" method="post">
+                <input name="product_id" type="number" placeholder="Product ID" required>
+                <button class="delete-btn">Delete Product</button>
+            </form>
+        </div>
+
+    </div>
+
+    <!-- ================= FOOTER ================= -->
+    <footer>
+        <div>
+            <h3>Quick Links</h3>
+            <a href="/admin/staff">Staff</a>
+            <a href="/admin/supplier">Suppliers</a>
+            <a href="/admin/product">Products</a>
+            <a href="/admin/dashboard">Dashboard</a>
+        </div>
+
+        <div>
+            <h3>Quick Reports</h3>
+            <a href="/admin/reports/client">Client Report</a>
+            <a href="/admin/reports/membership">Membership Report</a>
+            <a href="/admin/reports/purchase">Purchase Report</a>
+            <a href="/admin/reports/feedback">Feedback</a>
+        </div>
+
+        <div>
+            <h3>Muscle Villa</h3>
+            <p>Premium Fitness & Supplement Management System</p>
+        </div>
+    </footer>
+
+    <div class="copy">
+        © 2026 Muscle Villa | Admin Panel
+    </div>
+
+    <script>
+        function toggleDropdown() {
+            document.getElementById("reportDropdown").classList.toggle("show");
+        }
+        window.onclick = e => {
+            if (!e.target.matches('.view-report-btn')) {
+                document.getElementById("reportDropdown").classList.remove("show");
+            }
+        }
+    </script>
+
+</body>
+
+</html>

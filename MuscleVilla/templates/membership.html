@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Muscle Villa | Membership</title>
+
+    <style>
+        :root {
+            --gold: #FFD700;
+            --gold-dark: #FFC700;
+            --bg: #111;
+            --overlay: rgba(0, 0, 0, .75);
+            --text: #fff;
+            --muted: #dcdcdc;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 999;
+            padding: 15px 60px;
+            display: flex;
+            justify-content: space-between;
+            background: rgba(0, 0, 0, .7);
+            backdrop-filter: blur(10px);
+            transition: .4s;
+        }
+
+        .navbar.scrolled {
+            box-shadow: 0 10px 40px rgba(0, 0, 0, .6);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand img {
+            height: 48px
+        }
+
+        .brand span {
+            font-size: 26px;
+            font-weight: 800;
+        }
+
+        .brand b {
+            color: var(--gold)
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 26px;
+            margin-top: 10px;
+        }
+
+        .nav-links a {
+            font-size: 13px;
+            letter-spacing: 2px;
+            color: var(--muted);
+            text-decoration: none;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -6px;
+            width: 0;
+            height: 2px;
+            background: var(--gold);
+            transition: .3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--gold);
+        }
+
+        .nav-links a:hover::after,
+        .nav-links a.active::after {
+            width: 100%;
+        }
+
+        .back-btn {
+            border: 1px solid var(--gold);
+            background: transparent;
+            color: var(--gold);
+            height: 29px;
+            padding: 0 22px;
+            border-radius: 18px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: .3s;
+        }
+
+        .back-btn:hover {
+            background: var(--gold);
+            color: #000;
+        }
+
+        .membership-section {
+            min-height: 90vh;
+            display: flex;
+            gap: 200px;
+            align-items: center;
+            justify-content: center;
+            padding: 38px 60px;
+            background: linear-gradient(var(--overlay), var(--overlay)),
+            url("{{ url_for('static', filename='images/bg1.avif') }}") center/cover no-repeat;
+        }
+
+        .membership-box {
+            width: 420px;
+            backdrop-filter: blur(50px);
+            padding: 35px;
+            border-radius: 25px;
+            animation: slideInLeft 1s ease forwards;
+        }
+
+        .membership-box h2 {
+            text-align: center;
+            color: var(--gold);
+            margin-bottom: 20px;
+        }
+
+        .membership-box input,
+        .membership-box select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 14px;
+            background: #1f1f1f;
+            border: 1px solid #444;
+            border-radius: 8px;
+            color: #fff;
+        }
+
+        .membership-box input:focus,
+        .membership-box select:focus {
+            outline: none;
+            border-color: var(--gold);
+            box-shadow: 0 0 12px rgba(255, 215, 0, .6);
+        }
+
+        .membership-box button {
+            width: 100%;
+            padding: 14px;
+            border-radius: 30px;
+            border: none;
+            font-weight: 800;
+            cursor: pointer;
+            background: linear-gradient(90deg, var(--gold), var(--gold-dark));
+            color: #000;
+            animation: glowPulse 3s infinite;
+        }
+
+        .membership-box button:hover {
+            transform: scale(1.05);
+        }
+
+        .plan-table {
+            max-width: 520px;
+            background: rgba(8, 8, 8, 0.479);
+            backdrop-filter: blur(8px);
+            padding: 45px;
+            border-radius: 25px;
+            animation: slideInRight 1s ease forwards;
+        }
+
+        .plan-table h2 {
+            text-align: center;
+            color: var(--gold);
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 14px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, .2);
+        }
+
+        th {
+            color: var(--gold);
+            font-weight: 800;
+        }
+
+        tr:hover {
+            background: rgba(255, 215, 0, .1);
+        }
+
+        .forgot-btn {
+            background: #222;
+            color: #FFD700;
+            border: 1px solid #FFD700;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            margin-bottom: 14px;
+        }
+
+        .forgot-btn:hover {
+            background: #FFD700;
+            color: #000;
+        }
+
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .8);
+            backdrop-filter: blur(6px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: .4s;
+            z-index: 9999;
+        }
+
+        .overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .login-box {
+            width: 360px;
+            background: #1b1b1b;
+            padding: 30px;
+            border-radius: 22px;
+            box-shadow: 0 0 60px rgba(255, 215, 0, .35);
+            text-align: center;
+            animation: popup .4s ease forwards;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            font-size: 22px;
+            color: #FFD700;
+            cursor: pointer;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 15px;
+            background: #2a2a2a;
+            border: 1px solid #444;
+            border-radius: 10px;
+            color: #fff;
+        }
+
+        .login-box .login {
+            margin-top: 18px;
+            width: 100%;
+            padding: 12px;
+            border-radius: 30px;
+            border: none;
+            font-weight: 800;
+            cursor: pointer;
+            background: linear-gradient(90deg, var(--gold), var(--gold-dark));
+            color: #000;
+        }
+
+        footer {
+            background: #000;
+            padding: 50px 60px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 30px;
+        }
+
+        footer h3 {
+            color: var(--gold)
+        }
+
+        footer a {
+            display: block;
+            color: #ccc;
+            margin: 8px 0;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            color: var(--gold)
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding: 14px;
+            background: #000;
+            color: #aaa;
+            font-size: 13px;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-60px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0)
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(60px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0)
+            }
+        }
+
+        @keyframes glowPulse {
+            0% {
+                box-shadow: 0 0 0 rgba(255, 215, 0, 0)
+            }
+
+            50% {
+                box-shadow: 0 0 30px rgba(255, 215, 0, .9)
+            }
+
+            100% {
+                box-shadow: 0 0 0 rgba(255, 215, 0, 0)
+            }
+        }
+
+        @media(max-width:900px) {
+            .membership-section {
+                flex-direction: column;
+                padding: 60px 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="navbar">
+        <div>
+            <div class="brand">
+                <img src="{{ url_for('static', filename='images/logo.png') }}">
+                <span>MUSCLE <b>VILLA</b></span>
+            </div>
+            <div class="nav-links">
+                <a href="/">HOME</a>
+                <a href="/gallery">GALLERY</a>
+                <a href="/products">PRODUCTS</a>
+                <a href="/about">ABOUT</a>
+                <a href="/contact">CONTACT</a>
+                <a href="/feedback">FEEDBACK</a>
+            </div>
+        </div>
+        <button class="back-btn" onclick="history.back()">BACK</button>
+    </div>
+
+    <section class="membership-section">
+        <div class="membership-box">
+            <h2>MEMBERSHIP REGISTRATION</h2>
+            <form action="/membership" method="post">
+                <input id="clientIdInput" name="client_id" type="number" placeholder="Client ID" required>
+
+                <button type="button" class="forgot-btn" onclick="openForgotModal()">
+                    Forgot ID?
+                </button>
+                <select name="plan" id="planSelect" required>
+                    <option value="">Select Plan</option>
+                    <option>1 Month</option>
+                    <option>3 Months</option>
+                    <option>6 Months</option>
+                    <option>1 Year</option>
+                    <option>Personal Training 1 Month</option>
+                    <option>Personal Training(Premium) 1 Month</option>
+                    <option>Personal Training 3 Months</option>
+                    <option>Personal Training(Premium) 3 Months</option>
+                </select>
+                <input id="amountInput" name="amount" type="number" placeholder="Amount" required readonly>
+                <input name="membership_date" type="date" required>
+                <button type="submit">ADD MEMBERSHIP</button>
+            </form>
+        </div>
+        <div class="plan-table">
+            <h2>MEMBERSHIP PLANS</h2>
+            <table>
+                <tr>
+                    <th>PLAN</th>
+                    <th>AMOUNT</th>
+                </tr>
+                <tr>
+                    <td>1 Month</td>
+                    <td>600/-</td>
+                </tr>
+                <tr>
+                    <td>3 Months</td>
+                    <td>1,500/-</td>
+                </tr>
+                <tr>
+                    <td>6 Months</td>
+                    <td>3,000/-</td>
+                </tr>
+                <tr>
+                    <td>1 Year</td>
+                    <td>6,000/-</td>
+                </tr>
+                <tr>
+                    <td>Personal Training 1 Month</td>
+                    <td>4,000/-</td>
+                </tr>
+                <tr>
+                    <td>Personal Training(Premium) 1 Month</td>
+                    <td>5,000/-</td>
+                </tr>
+                <tr>
+                    <td>Personal Training 3 Months</td>
+                    <td>10,000/-</td>
+                </tr>
+                <tr>
+                    <td>Personal Training(Premium) 3 Month</td>
+                    <td>12,000/-</td>
+                </tr>
+            </table>
+        </div>
+    </section>
+    <section>
+        <div class="overlay" id="forgotOverlay">
+            <div class="login-box">
+                <span class="close-modal" onclick="closeForgotModal()">×</span>
+                <h2>ENTER YOUR CONTACT NUMBER</h2>
+                <input id="contactInput" placeholder="Enter Contact Number">
+                <button class="login" onclick="fetchClientId()">
+                    GET CLIENT ID
+                </button>
+                <p id="resultMsg" style="margin-top:14px;color:#FFD700;text-align:center;"></p>
+            </div>
+        </div>
+    </section>
+    <footer>
+        <div>
+            <h3>Quick Links</h3>
+            <a href="/">Home</a>
+            <a href="/register">Registration</a>
+            <a href="/membership">Membership</a>
+            <a href="/products">Products</a>
+        </div>
+        <div>
+            <h3>Services</h3>
+            <a href="/register">Client Registration</a>
+            <a href="/membership">Membership Plans</a>
+            <a href="/feedback">Feedback</a>
+        </div>
+        <div>
+            <h3>Muscle Villa</h3>
+            <p>Premium Fitness & Supplement Management System</p>
+        </div>
+    </footer>
+
+    <div class="footer-bottom">
+        © 2026 Muscle Villa. All Rights Reserved.
+    </div>
+    <script>
+        const planPrices = {
+            "1 Month": 600,
+            "3 Months": 1500,
+            "6 Months": 3000,
+            "1 Year": 6000,
+            "Personal Training 1 Month": 4000,
+            "Personal Training(Premium) 1 Month": 5000,
+            "Personal Training 3 Months": 10000,
+            "Personal Training(Premium) 3 Months": 12000
+        };
+        const planSelect = document.getElementById("planSelect");
+        const amountInput = document.getElementById("amountInput");
+        planSelect.addEventListener("change", function () {
+            const selectedPlan = this.value;
+
+            if (planPrices[selectedPlan]) {
+                amountInput.value = planPrices[selectedPlan];
+            } else {
+                amountInput.value = "";
+            }
+        });
+        function openForgotModal() {
+            document.getElementById("forgotOverlay").classList.add("active");
+        }
+        function closeForgotModal() {
+            document.getElementById("forgotOverlay").classList.remove("active");
+        }
+        function fetchClientId(event) {
+            if (event) event.preventDefault();
+            let contact = document.getElementById("contactInput").value.trim();
+            let result = document.getElementById("resultMsg");
+            result.innerText = "";
+            if (!contact) {
+                result.style.color = "red";
+                result.innerText = "❌ Contact number required";
+                return;
+            }
+            fetch("/get-client-id", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ contact_number: contact })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        result.style.color = "#FFD700";
+                        result.innerText = "✅ Your Client ID is: " + data.client_id;
+                        let clientIdField = document.getElementById("clientIdInput");
+                        if (clientIdField) {
+                            clientIdField.value = data.client_id;
+                        }
+
+                    } else {
+                        result.style.color = "red";
+                        result.innerText = "❌ Client not found";
+                    }
+                })
+                .catch(() => {
+                    result.style.color = "red";
+                    result.innerText = "❌ Server error. Try again.";
+                });
+        }
+        window.addEventListener("scroll", () => {
+            document.querySelector(".navbar")
+                .classList.toggle("scrolled", window.scrollY > 20);
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Muscle Villa | Feedback</title>
+
+    <style>
+        /* ===================== DESIGN TOKENS ===================== */
+        :root {
+            --gold: #FFD700;
+            --gold-dark: #FFC700;
+            --bg: #111;
+            --overlay: rgba(0, 0, 0, .75);
+            --text: #fff;
+            --muted: #dcdcdc;
+        }
+
+        /* ===================== RESET ===================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(var(--overlay), var(--overlay)),
+            url("{{ url_for('static', filename='images/IMG8.jpg') }}") center/cover fixed;
+            color: var(--text);
+        }
+
+        /* ===================== NAVBAR (ABOUT STYLE) ===================== */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 999;
+            padding: 15px 60px;
+            display: flex;
+            justify-content: space-between;
+            background: rgba(0, 0, 0, .7);
+            backdrop-filter: blur(10px);
+            transition: .4s;
+        }
+
+        .navbar.scrolled {
+            box-shadow: 0 10px 40px rgba(0, 0, 0, .6);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand img {
+            height: 48px
+        }
+
+        .brand span {
+            font-size: 26px;
+            font-weight: 800;
+        }
+
+        .brand b {
+            color: var(--gold)
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 26px;
+            margin-top: 10px;
+        }
+
+        .nav-links a {
+            font-size: 13px;
+            letter-spacing: 2px;
+            color: var(--muted);
+            text-decoration: none;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -6px;
+            width: 0;
+            height: 2px;
+            background: var(--gold);
+            transition: .3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--gold);
+        }
+
+        .nav-links a:hover::after,
+        .nav-links a.active::after {
+            width: 100%;
+        }
+
+        /* BACK BUTTON (LOGIN POSITION) */
+        .back-btn {
+            border: 1px solid var(--gold);
+            background: transparent;
+            color: var(--gold);
+            height: 29px;
+            padding: 0 22px;
+            border-radius: 18px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: .3s;
+        }
+
+        .back-btn:hover {
+            background: var(--gold);
+            color: #000;
+        }
+
+        /* ===================== PAGE LAYOUT ===================== */
+        .layout {
+            max-width: 1200px;
+            margin: 80px auto;
+            padding: 0 60px;
+            display: grid;
+            grid-template-columns: 1fr 1.1fr;
+            gap: 50px;
+        }
+
+        /* ===================== GLASS CARD ===================== */
+        .card {
+            /* background: rgba(8, 8, 8, 0.479); */
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, .15);
+            border-radius: 26px;
+            padding: 23px;
+        }
+
+        /* ===================== HEADINGS ===================== */
+        h2 {
+            text-align: center;
+            color: var(--gold);
+            margin-bottom: 6px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 26px;
+        }
+
+        /* ===================== FORM ===================== */
+        input,
+        textarea {
+            width: 100%;
+            padding: 14px;
+            margin-top: 16px;
+            background: #0b0b0b;
+            border: 1px solid #333;
+            border-radius: 10px;
+            color: #fff;
+        }
+
+        textarea {
+            resize: none;
+            height: 100px;
+        }
+
+        /* ===================== STARS ===================== */
+        .stars {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 24px;
+        }
+
+        .stars span {
+            font-size: 34px;
+            cursor: pointer;
+            color: #444;
+            transition: .25s;
+        }
+
+        .stars span.hover,
+        .stars span.active {
+            color: var(--gold);
+            transform: scale(1.2);
+            text-shadow: 0 0 10px rgba(255, 215, 0, .6);
+        }
+
+        /* ===================== BUTTON ===================== */
+        .submit {
+            width: 100%;
+            margin-top: 30px;
+            padding: 14px;
+            border-radius: 30px;
+            border: none;
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            font-weight: 900;
+            cursor: pointer;
+            color: #000;
+        }
+
+        /* ===================== REVIEWS ===================== */
+        .reviews {
+            max-height: 520px;
+            overflow-y: auto;
+        }
+
+        .review {
+            background: rgba(0, 0, 0, .5);
+            border-radius: 18px;
+            padding: 20px;
+            margin-bottom: 18px;
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .review-header h4 {
+            color: var(--gold)
+        }
+
+        .review-stars {
+            color: var(--gold)
+        }
+
+        .review p {
+            font-size: 14px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .reviews {
+            max-height: 520px;
+            overflow-y: auto;
+
+            /* Firefox */
+            scrollbar-width: none;
+
+            /* IE / Edge */
+            -ms-overflow-style: none;
+        }
+
+        /* Chrome, Safari */
+        .reviews::-webkit-scrollbar {
+            width: 0;
+            height: 0;
+        }
+
+        /* ===================== FOOTER ===================== */
+        footer {
+            background: #000;
+            padding: 50px 60px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 30px;
+        }
+
+        footer h3 {
+            color: var(--gold)
+        }
+
+        footer a {
+            display: block;
+            color: #ccc;
+            margin: 8px 0;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            color: var(--gold)
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding: 14px;
+            background: #000;
+            color: #aaa;
+            font-size: 13px;
+        }
+
+        /* ===================== RESPONSIVE ===================== */
+        @media(max-width:900px) {
+            .layout {
+                grid-template-columns: 1fr;
+                padding: 0 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <div class="navbar">
+        <div>
+            <div class="brand">
+                <img src="{{ url_for('static', filename='images/logo.png') }}">
+                <span>MUSCLE <b>VILLA</b></span>
+            </div>
+            <div class="nav-links">
+                <a href="/">HOME</a>
+                <a href="/gallery">GALLERY</a>
+                <a href="/products">PRODUCTS</a>
+                <a href="/about">ABOUT</a>
+                <a href="/contact">CONTACT</a>
+                <a href="/feedback" class="active">FEEDBACK</a>
+            </div>
+        </div>
+        <button class="back-btn" onclick="history.back()">BACK</button>
+    </div>
+
+    <!-- MAIN -->
+    <div class="layout">
+
+        <!-- FEEDBACK FORM -->
+        <div class="card">
+            <h2>FEEDBACK</h2>
+            <p class="subtitle">Your experience matters to Muscle Villa</p>
+
+            <form action="/feedback" method="post" id="feedbackForm">
+                <input type="text" id="name" name="client_name" placeholder="Your Name" required>
+                <input type="email" id="email" name="email" placeholder="Your Email" required>
+                <textarea id="message" name="message" placeholder="Write your feedback..." required></textarea>
+                <input type="hidden" name="stars" id="starsInput">
+
+
+                <div class="stars" id="starGroup">
+                    <span data-val="1">★</span>
+                    <span data-val="2">★</span>
+                    <span data-val="3">★</span>
+                    <span data-val="4">★</span>
+                    <span data-val="5">★</span>
+                </div>
+
+                <button type="submit" class="submit">SUBMIT FEEDBACK</button>
+            </form>
+        </div>
+
+        <!-- USER REVIEWS -->
+        <div class="card reviews">
+            <h2>USER REVIEWS</h2>
+            <p class="subtitle">What our members say</p>
+
+            {% for name, message, stars in reviews %}
+            <div class="review">
+                <div class="review-header">
+                    <h4>{{ name }}</h4>
+                    <div class="review-stars">
+                        {{ "★" * stars }}
+                    </div>
+                </div>
+                <p>{{ message }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+     <!-- FOOTER -->
+    <footer>
+        <div>
+            <h3>Quick Links</h3>
+            <a href="/">Home</a>
+            <a href="/gallery">Gallery</a>
+            <a href="/products">Products</a>
+            <a href="/contact">Contact</a>
+        </div>
+        <div>
+            <h3>Services</h3>
+            <a href="/register">Registration</a>
+            <a href="/membership">Membership</a>
+            <a href="/feedback">Feedback</a>
+        </div>
+        <div>
+            <h3>Muscle Villa</h3>
+            <p>Premium Fitness & Supplement Management System</p>
+        </div>
+    </footer>
+
+    <div class="footer-bottom">
+        © 2026 Muscle Villa. All Rights Reserved.
+    </div>
+
+
+    <script>
+        /* ================= NAVBAR SHADOW ================= */
+        window.addEventListener("scroll", () => {
+            document.querySelector(".navbar")
+                .classList.toggle("scrolled", window.scrollY > 20);
+        });
+
+        /* ================= STAR RATING ================= */
+        let rating = 0;
+
+        // select all stars
+        const stars = document.querySelectorAll("#starGroup span");
+        const starsInput = document.getElementById("starsInput");
+
+        stars.forEach(star => {
+
+            // hover effect
+            star.addEventListener("mouseenter", () => {
+                highlightStars(star.dataset.val, "hover");
+            });
+
+            // remove hover when mouse leaves
+            star.addEventListener("mouseleave", () => {
+                highlightStars(rating, "active");
+            });
+
+            // click → select rating
+            star.addEventListener("click", () => {
+                rating = star.dataset.val;
+
+                // ✅ store rating for Flask
+                starsInput.value = rating;
+
+                highlightStars(rating, "active");
+            });
+        });
+
+        /* ================= HIGHLIGHT FUNCTION ================= */
+        function highlightStars(value, type) {
+            stars.forEach(s => {
+                s.classList.remove("hover", "active");
+                if (s.dataset.val <= value) {
+                    s.classList.add(type);
+                }
+            });
+        }
+    </script>
+
+
+</body>
+
+</html>
